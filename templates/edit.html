@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubah Kredensial - CryptoVault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: {
+            colors: { ink:'#0B2B30', ink2:'#12393F', paper:'#E3E7E8', panel:'#F3F5F4', line:'#C3CBCD', moss:'#2F7D5B', danger:'#C23B22', amber:'#A86B00', mute:'#566A6F', plate:'#E8C547' },
+            fontFamily: { sans:['Figtree','system-ui','sans-serif'], display:['Bricolage Grotesque','Figtree','sans-serif'], mono:['IBM Plex Mono','ui-monospace','monospace'] }
+        } } }
+    </script>
+    <style type="text/tailwindcss">
+        @layer components {
+            .field { @apply w-full rounded-lg border border-line bg-panel px-3.5 py-2.5 text-[15px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none focus:ring-4 focus:ring-plate/50; }
+            .btn { @apply w-full rounded-lg bg-ink px-4 py-3 text-[15px] font-semibold text-paper hover:bg-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-plate; }
+            .link-btn { @apply rounded px-2 py-1 text-xs font-medium text-mute hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink; }
+            .mini-btn { @apply absolute top-1/2 -translate-y-1/2 rounded-md border border-line bg-panel px-2.5 py-1 text-xs font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink; }
+        }
+    </style>
+    <style>
+        body { background-image: repeating-linear-gradient(90deg, rgba(11,43,48,.03) 0 1px, transparent 1px 4px); }
+        .dial { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 120s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .dial { animation: none; } }
+    </style>
+</head>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <header class="border-b border-line bg-panel">
+        <div class="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
+            <a href="/dashboard" class="flex items-center gap-2.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                <span class="font-display font-bold tracking-tight">CryptoVault</span>
+            </a>
+            <a href="/dashboard" class="rounded text-sm text-mute hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Kembali ke daftar</a>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-2xl px-6 py-12">
+        <h1 class="font-display text-4xl font-extrabold tracking-tight">Ubah kredensial</h1>
+        <p class="mt-2 text-sm text-mute">Saat disimpan, password dienkripsi ulang dengan nonce acak yang baru.</p>
+
+        <form method="POST" class="mt-8 space-y-5 rounded-xl border border-line border-t-4 border-t-plate bg-panel p-6 md:p-8">
+            <div>
+                <label for="site" class="mb-1.5 block text-sm font-medium">Situs / Aplikasi</label>
+                <input id="site" type="text" name="site" value="{{ item.site }}" required class="field">
+            </div>
+            <div>
+                <label for="username" class="mb-1.5 block text-sm font-medium">Username / Email</label>
+                <input id="username" type="text" name="username" value="{{ item.username }}" required class="field">
+            </div>
+            <div>
+                <label for="editPasswordInput" class="mb-1.5 block text-sm font-medium">Password</label>
+                <div class="relative">
+                    <input type="text" id="editPasswordInput" name="password" value="{{ item.password }}" required autocomplete="off" class="field pr-20 font-mono text-sm">
+                    <button type="button" onclick="generateEditPassword()" title="Buat password acak" class="mini-btn right-2">Acak</button>
+                </div>
+            </div>
+            <div class="flex flex-col-reverse gap-3 pt-3 sm:flex-row sm:justify-end">
+                <a href="/dashboard" class="rounded-lg border border-line px-5 py-2.5 text-center text-sm font-medium hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">Batal</a>
+                <button type="submit" class="rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:bg-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-plate">Simpan perubahan</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        function generateEditPassword() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            let pass = "";
+            const array = new Uint32Array(16);
+            window.crypto.getRandomValues(array);
+            for (let i = 0; i < 16; i++) {
+                pass += chars[array[i] % chars.length];
+            }
+            document.getElementById('editPasswordInput').value = pass;
+        }
+    </script>
+</body>
+</html>

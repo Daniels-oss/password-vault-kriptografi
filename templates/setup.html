@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Vault - CryptoVault</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: {
+            colors: { ink:'#0B2B30', ink2:'#12393F', paper:'#E3E7E8', panel:'#F3F5F4', line:'#C3CBCD', moss:'#2F7D5B', danger:'#C23B22', amber:'#A86B00', mute:'#566A6F', plate:'#E8C547' },
+            fontFamily: { sans:['Figtree','system-ui','sans-serif'], display:['Bricolage Grotesque','Figtree','sans-serif'], mono:['IBM Plex Mono','ui-monospace','monospace'] }
+        } } }
+    </script>
+    <style type="text/tailwindcss">
+        @layer components {
+            .field { @apply w-full rounded-lg border border-line bg-panel px-3.5 py-2.5 text-[15px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none focus:ring-4 focus:ring-plate/50; }
+            .btn { @apply w-full rounded-lg bg-ink px-4 py-3 text-[15px] font-semibold text-paper hover:bg-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-plate; }
+            .link-btn { @apply rounded px-2 py-1 text-xs font-medium text-mute hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink; }
+            .mini-btn { @apply absolute top-1/2 -translate-y-1/2 rounded-md border border-line bg-panel px-2.5 py-1 text-xs font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink; }
+        }
+    </style>
+    <style>
+        body { background-image: repeating-linear-gradient(90deg, rgba(11,43,48,.03) 0 1px, transparent 1px 4px); }
+        .dial { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 120s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .dial { animation: none; } }
+    </style>
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+<div class="grid min-h-screen md:grid-cols-[5fr_6fr]">
+
+    <aside class="flex flex-col justify-between bg-ink px-8 py-8 text-paper md:px-12 md:py-12">
+        <div class="flex items-center gap-2.5 text-plate">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span class="font-display text-lg font-bold tracking-tight text-paper">CryptoVault</span>
+        </div>
+        <div class="my-8 md:my-0">
+            <div class="mx-auto mb-8 hidden w-44 md:block"><svg viewBox="0 0 400 400" fill="none" class="w-full" aria-hidden="true">
+    <g class="dial" stroke="#E8C547">
+        <circle cx="200" cy="200" r="190" stroke-opacity=".35" stroke-width="1.5"/>
+        <circle cx="200" cy="200" r="176" stroke-width="10" stroke-dasharray="1.5 7.7" stroke-opacity=".8"/>
+        <circle cx="200" cy="200" r="150" stroke-opacity=".25"/>
+        <circle cx="200" cy="200" r="132" stroke-width="6" stroke-dasharray="1.5 15.2" stroke-opacity=".55"/>
+    </g>
+    <circle cx="200" cy="200" r="84" fill="#12393F" stroke="#E8C547" stroke-opacity=".5" stroke-width="1.5"/>
+    <rect x="172" y="198" width="56" height="40" rx="5" fill="#E8C547"/>
+    <path d="M182 198v-12a18 18 0 0 1 36 0v12" stroke="#E8C547" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="200" cy="216" r="5" fill="#0B2B30"/>
+    <path d="M192 4h16l-8 18z" fill="#E8C547"/>
+</svg></div>
+            <h2 class="max-w-sm font-display text-3xl font-extrabold leading-[1.05] tracking-tight md:text-5xl">Satu kunci. Hanya kamu yang memegangnya.</h2>
+            <dl class="mt-8 max-w-sm space-y-4 text-sm leading-relaxed text-paper/70">
+                <div class="border-l-2 border-plate pl-4"><dt class="font-semibold text-paper">Master Password tidak disimpan</dt><dd>Hanya dipakai untuk menurunkan kunci enkripsi lewat PBKDF2-HMAC-SHA256.</dd></div>
+                <div class="border-l-2 border-plate pl-4"><dt class="font-semibold text-paper">Setiap entri dienkripsi AES-256-GCM</dt><dd>Perubahan di database terdeteksi saat vault dibuka.</dd></div>
+                <div class="border-l-2 border-plate pl-4"><dt class="font-semibold text-paper">Tidak ada pemulihan</dt><dd>Jika Master Password hilang, isi vault tidak bisa dibuka lagi.</dd></div>
+            </dl>
+        </div>
+        <p class="hidden text-xs text-paper/50 md:block">Kelompok 6</p>
+    </aside>
+
+    <main class="flex items-center px-6 py-12 md:px-16">
+        <div class="mx-auto w-full max-w-sm">
+            <h1 class="font-display text-3xl font-bold tracking-tight">Buat vault baru</h1>
+            <p class="mt-2 text-sm leading-relaxed text-mute">Pilih Master Password yang panjang dan mudah kamu ingat. Kamu akan memakainya setiap kali membuka vault.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% for msg in messages %}
+                    <div role="alert" class="mt-6 rounded-lg border-l-4 border-danger bg-danger/10 px-4 py-3 text-sm text-danger">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="mt-8 space-y-5">
+                <div>
+                    <label for="mp" class="mb-1.5 block text-sm font-medium">Master Password</label>
+                    <input id="mp" type="password" name="master_password" required autocomplete="new-password" placeholder="Minimal 8 karakter" class="field">
+                </div>
+                <div>
+                    <label for="cp" class="mb-1.5 block text-sm font-medium">Ulangi Master Password</label>
+                    <input id="cp" type="password" name="confirm_password" required autocomplete="new-password" placeholder="Ketik ulang password di atas" class="field">
+                </div>
+                <button type="submit" class="btn mt-2">Buat vault</button>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>
